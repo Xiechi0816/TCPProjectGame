@@ -4,7 +4,7 @@
 - 楊秉叡（第 19 組）
 - 黃勁霖（第 19 組）
 
-書面報告：[Readme.docx](Readme.docx)　｜　線上版：[https://defuse-link.onrender.com](https://defuse-link.onrender.com)
+書面報告：[Readme.pdf](Readme.pdf) ／ [Readme.docx](Readme.docx)　｜　線上版：[https://defuse-link.onrender.com](https://defuse-link.onrender.com)
 
 ---
 
