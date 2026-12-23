@@ -1,0 +1,86 @@
+{
+  "title": "拆彈連線・拆彈手冊",
+  "version": 1,
+  "general": [
+    "炸彈上的序號、電池數、指示燈只有拆彈手看得到，規則需要時請直接問拆彈手。",
+    "每一頁的規則都由上往下判斷，第一條符合的就照做，後面不用看。",
+    "失誤 3 次炸彈就會爆炸，每失誤一次倒數會加快 1.25 倍。"
+  ],
+  "colors": ["紅", "黃", "藍", "白", "黑"],
+  "indicators": ["SYN", "ACK", "FIN", "RST"],
+  "ports": {
+    "FTP": 21,
+    "SSH": 22,
+    "TELNET": 23,
+    "SMTP": 25,
+    "DNS": 53,
+    "HTTP": 80,
+    "POP3": 110,
+    "IMAP": 143,
+    "HTTPS": 443,
+    "MYSQL": 3306,
+    "RDP": 3389
+  },
+  "synonyms": {
+    "index": ["目錄", "索引", "說明", "幫助", "INDEX", "HELP", "MENU"],
+    "wires": ["剪線", "電線", "線路", "線", "條", "剪", "WIRES", "WIRE", "CUT"],
+    "button": ["封包按鈕", "按鈕", "按住", "按一下", "燈條", "按", "BUTTON", "PRESS", "HOLD"],
+    "portlock": ["連接埠鎖", "連接埠", "埠號", "密碼鎖", "密碼", "鎖", "埠", "協定", "PORTLOCK", "PORT", "LOCK", "CODE"]
+  },
+  "wires": {
+    "title": "線路模組",
+    "intro": "模組上有 3 到 5 條線，由上往下編號為第 1 條到最後一條。剪對一條就解除模組。",
+    "pages": {
+      "3": [
+        {"if": [{"count": "紅", "op": "==", "n": 0}], "then": {"cut": "nth", "n": 2}},
+        {"if": [{"serial": "even"}, {"last": "白"}], "then": {"cut": "last"}},
+        {"if": [{"count": "藍", "op": ">", "n": 1}], "then": {"cut": "last_of", "color": "藍"}},
+        {"if": [], "then": {"cut": "nth", "n": 1}}
+      ],
+      "4": [
+        {"if": [{"count": "紅", "op": ">", "n": 1}, {"serial": "odd"}], "then": {"cut": "last_of", "color": "紅"}},
+        {"if": [{"last": "黃"}, {"count": "紅", "op": "==", "n": 0}], "then": {"cut": "nth", "n": 1}},
+        {"if": [{"count": "藍", "op": "==", "n": 1}], "then": {"cut": "nth", "n": 1}},
+        {"if": [{"count": "黃", "op": ">", "n": 1}], "then": {"cut": "last"}},
+        {"if": [], "then": {"cut": "nth", "n": 2}}
+      ],
+      "5": [
+        {"if": [{"last": "黑"}, {"serial": "odd"}], "then": {"cut": "nth", "n": 4}},
+        {"if": [{"count": "紅", "op": "==", "n": 1}, {"count": "黃", "op": ">", "n": 1}], "then": {"cut": "nth", "n": 1}},
+        {"if": [{"count": "黑", "op": "==", "n": 0}], "then": {"cut": "nth", "n": 2}},
+        {"if": [{"lit": "FIN"}], "then": {"cut": "last"}},
+        {"if": [], "then": {"cut": "nth", "n": 1}}
+      ]
+    }
+  },
+  "button": {
+    "title": "封包按鈕",
+    "intro": "按鈕有顏色和標籤（送出／中止／重傳）。先照第一部分決定「按一下」或「按住」。",
+    "colors": ["紅", "藍", "白", "黃"],
+    "labels": ["送出", "中止", "重傳"],
+    "strips": ["藍", "白", "黃", "紅"],
+    "tap_seconds": 0.6,
+    "tolerance": 0.35,
+    "rules": [
+      {"if": [{"label": "中止"}, {"batteries": ">=", "n": 2}], "then": {"press": "tap"}},
+      {"if": [{"color": "藍"}, {"label": "送出"}], "then": {"press": "hold"}},
+      {"if": [{"batteries": ">=", "n": 3}], "then": {"press": "tap"}},
+      {"if": [{"color": "紅"}, {"label": "重傳"}], "then": {"press": "tap"}},
+      {"if": [], "then": {"press": "hold"}}
+    ],
+    "hold": [
+      {"strip": "藍", "digit": "4"},
+      {"strip": "白", "digit": "1"},
+      {"strip": null, "digit": "5"}
+    ]
+  },
+  "portlock": {
+    "title": "連接埠鎖",
+    "intro": "螢幕會顯示一個協定名稱。先用下方的埠號對照表查出埠號，再依規則算出 4 位數密碼。結果不足 4 位時前面補 0。",
+    "rules": [
+      {"if": [{"lit": "FIN"}], "then": {"code": "add_batteries"}},
+      {"if": [{"vowel": true}], "then": {"code": "double"}},
+      {"if": [], "then": {"code": "reverse"}}
+    ]
+  }
+}

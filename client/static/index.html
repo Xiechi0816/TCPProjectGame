@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16181b">
+<title>拆彈連線 Defuse Link</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="stripe"></div>
+<header class="topbar">
+  <div class="brand"><span class="brand-led"></span>拆彈連線 <small>DEFUSE LINK</small></div>
+  <button type="button" class="btn small rules-open" id="btn-rules">規則</button>
+  <div class="conn" id="conn"><span class="dot"></span><span id="conn-text">未連線</span></div>
+</header>
+
+<main>
+  <section id="view-home" class="view">
+    <div class="panel home-panel">
+      <div class="hero">
+        <h1>一人看炸彈，一人查手冊</h1>
+        <p class="lead">靠對話在倒數歸零前，拆除所有模組。</p>
+      </div>
+      <ol class="steps">
+        <li><span class="step-icon">🚪</span><b>開房、選角色</b><span>一人當拆彈手，一人當專家。至少要兩個人才能開始。</span></li>
+        <li><span class="step-icon">💬</span><b>用聊天互報線索</b><span>拆彈手說看到的顏色和文字，專家翻手冊找解法。</span></li>
+        <li><span class="step-icon">✂️</span><b>照指示拆完</b><span>倒數歸零前全部解除就贏。失誤 3 次會爆炸。</span></li>
+      </ol>
+      <p class="invite hidden" id="invite"></p>
+      <label class="field">暱稱
+        <input id="name" maxlength="12" autocomplete="nickname" placeholder="最多 12 個字">
+      </label>
+      <div class="field">你想當誰？
+        <div class="roles" id="role-picker">
+          <button type="button" class="role-card" data-role="defuser"><b>💣 拆彈手</b><em>「我看炸彈，你教我拆」</em><span>看得到炸彈、看不到手冊。把顏色和文字告訴隊友，照指示動手。限 1 人</span></button>
+          <button type="button" class="role-card" data-role="expert"><b>📖 專家</b><em>「我看手冊，你聽我說」</em><span>看得到手冊、看不到炸彈。聽線索查表，告訴隊友下一步。最多 4 人</span></button>
+          <button type="button" class="role-card" data-role="spectator"><b>👀 觀眾</b><em>「我在旁邊看」</em><span>看得到整場過程，遊戲中不能發言。最多 50 人</span></button>
+        </div>
+      </div>
+      <div class="split" id="home-split">
+        <div class="box create-box">
+          <h2>我要開新房間</h2>
+          <label class="field">難度
+            <select id="create-difficulty"><option value="low">低（1 模組・5 分鐘）</option><option value="medium" selected>中（2 模組・3 分鐘）</option><option value="high">高（3 模組・2 分鐘）</option></select>
+          </label>
+          <div class="pair">
+          <label class="field">模組數
+            <select id="create-modules"><option value="1">1 個</option><option value="2" selected>2 個</option><option value="3">3 個</option></select>
+          </label>
+          <label class="field">倒數時間
+            <select id="create-time"><option value="120">2 分鐘</option><option value="180" selected>3 分鐘</option><option value="300">5 分鐘</option></select>
+          </label>
+          </div>
+          <button id="btn-create" class="btn primary">開房，下一步：找隊友 →</button>
+        </div>
+        <div class="box join-box">
+          <h2>朋友已經開房了</h2>
+          <label class="field">房間代碼
+            <input id="join-code" inputmode="numeric" maxlength="4" placeholder="4 位數字" autocomplete="off">
+          </label>
+          <button id="btn-join" class="btn">加入朋友的房間 →</button>
+  <p class="hint" id="home-counts">每個房間人數上限：拆彈手 1・專家 4・觀眾 50（輸入房間代碼可看目前人數）</p>
+        </div>
+      </div>
+      <div class="server-addr">
+        <label class="field"><span>伺服器位址（目前連線：<span class="server-host"></span>）</span>
+          <span class="addr-row">
+            <input class="addr-input" spellcheck="false" autocomplete="off" placeholder="IP 或網址">
+            <button type="button" class="btn small addr-copy">複製</button>
+          </span>
+        </label>
+        <p class="hint addr-hint"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-lobby" class="view hidden">
+    <div class="panel lobby-panel">
+      <div class="status" id="lobby-status" role="status"><b id="status-title"></b><span id="status-detail"></span></div>
+      <div class="lobby-code">
+        <div>
+          <div class="label">房間代碼（告訴朋友，或讓朋友掃 QR Code）</div>
+          <div class="code-digits" id="lobby-code">----</div>
+          <div class="join-url" id="join-url"></div>
+        </div>
+        <img id="qr" class="qr" alt="加入房間的 QR Code">
+      </div>
+      <p class="member-counts" id="lobby-counts"></p>
+      <div class="lobby-grid">
+        <div class="box">
+          <h2>成員</h2>
+          <div id="members"></div>
+        </div>
+        <div class="box">
+          <h2>我的角色</h2>
+          <div class="roles compact" id="role-switch">
+            <button type="button" class="role-card" data-role="defuser"><b>拆彈手</b></button>
+            <button type="button" class="role-card" data-role="expert"><b>專家</b></button>
+            <button type="button" class="role-card" data-role="spectator"><b>觀眾</b></button>
+          </div>
+          <h2>遊戲設定</h2>
+          <div class="settings">
+            <label class="field">難度
+            <select id="set-difficulty"><option value="low">低（1 模組・5 分鐘）</option><option value="medium" selected>中（2 模組・3 分鐘）</option><option value="high">高（3 模組・2 分鐘）</option></select>
+          </label>
+            <label class="field">模組數
+              <select id="set-modules"><option value="1">1 個</option><option value="2">2 個</option><option value="3">3 個</option></select>
+            </label>
+            <label class="field">倒數時間
+              <select id="set-time"><option value="120">2 分鐘</option><option value="180">3 分鐘</option><option value="300">5 分鐘</option></select>
+            </label>
+          </div>
+          <p class="hint" id="difficulty-hint"></p>
+          <p class="hint" id="owner-hint"></p>
+          <button id="btn-start" class="btn primary big">開始拆彈</button>
+          <button id="btn-leave" class="btn ghost">離開房間</button>
+        </div>
+      </div>
+      <div class="server-addr">
+        <label class="field"><span>伺服器位址（目前連線：<span class="server-host"></span>）</span>
+          <span class="addr-row">
+            <input class="addr-input" spellcheck="false" autocomplete="off" placeholder="IP 或網址">
+            <button type="button" class="btn small addr-copy">複製</button>
+          </span>
+        </label>
+        <p class="hint addr-hint"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-game" class="view hidden">
+    <div class="hud">
+      <div class="led-box"><div class="led" id="timer">0:00</div><div class="rate" id="rate"></div></div>
+      <div class="strikes" id="strikes"></div>
+      <div class="hud-info" id="hud-info"></div>
+    </div>
+    <div class="guide" id="game-guide"><b id="guide-title"></b><span id="guide-text"></span></div>
+    <div class="game-body" id="game-body">
+      <div class="bomb" id="bomb"></div>
+      <div class="manual hidden" id="manual">
+        <div class="manual-head"><b>📖 拆彈手冊：在這裡查解法</b><span>按按鈕或打關鍵字翻到那一頁，再到聊天告訴拆彈手該做什麼。</span></div>
+        <div class="chat" id="chat"></div>
+        <div class="shortcuts" id="shortcuts"></div>
+        <form class="ask" id="ask-form">
+          <input id="ask" maxlength="100" placeholder="輸入要查的內容，例如：四條線、SSH、按鈕" autocomplete="off">
+          <button class="btn primary">查手冊</button>
+        </form>
+      </div>
+      <aside class="feed" id="feed-box">
+        <h2>即時紀錄</h2>
+        <div id="feed"></div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<aside id="talk" class="talk hidden" aria-label="聊天室">
+  <button type="button" class="talk-bar" id="talk-toggle" aria-expanded="false">
+    <span class="talk-title">💬 聊天</span><span class="talk-badge hidden" id="talk-badge">0</span>
+    <span class="talk-preview" id="talk-preview">點這裡和隊友對話</span><span class="talk-arrow">▲</span>
+  </button>
+  <div class="talk-body">
+    <div class="talk-log" id="talk-log" role="log" aria-live="polite"></div>
+    <form class="talk-form" id="talk-form">
+      <input id="talk-input" maxlength="200" placeholder="打字和隊友說話" autocomplete="off" enterkeyhint="send">
+      <button class="btn primary">傳送</button>
+    </form>
+  </div>
+</aside>
+
+<div id="overlay" class="overlay hidden">
+  <div class="result panel">
+    <div class="result-title" id="result-title"></div>
+    <div class="result-reason" id="result-reason"></div>
+    <div class="stats" id="result-stats"></div>
+    <h3>正確解法</h3>
+    <ul id="result-answers"></ul>
+    <button id="btn-reset" class="btn primary big">再玩一局</button>
+    <p class="hint" id="reset-hint"></p>
+  </div>
+</div>
+
+<div id="rules-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-label="遊戲規則">
+  <div class="result panel rules">
+    <h2>遊戲規則</h2>
+    <h3>角色分工</h3>
+    <ul>
+      <li><b>拆彈手（1 人）</b>：看得到炸彈、看不到手冊，負責剪線、按按鈕、輸入密碼。</li>
+      <li><b>專家（最多 4 人）</b>：看得到手冊、看不到炸彈，聽拆彈手描述後查手冊並指揮。</li>
+      <li><b>觀眾（最多 50 人）</b>：可看到炸彈、專家查詢紀錄與拆彈手操作。</li>
+    </ul>
+    <h3>難度</h3>
+    <ul>
+      <li>低：1 個模組、5 分鐘；中：2 個模組、3 分鐘；高：3 個模組、2 分鐘。</li>
+      <li>選好難度後仍可手動調整模組數與時間。</li>
+    </ul>
+    <h3>模組</h3>
+    <ul>
+      <li><b>線路模組</b>：3 到 5 條線，剪對一條就解除。</li>
+      <li><b>封包按鈕</b>：依規則按一下，或按住後看燈條顏色，在倒數出現指定數字時放開。</li>
+      <li><b>連接埠鎖</b>：由協定名稱查埠號，再依規則算出 4 位數密碼。</li>
+    </ul>
+    <h3>手冊查詢</h3>
+    <ul>
+      <li>專家打字查，例如「四條線」「SSH」「按鈕」「目錄」。</li>
+      <li>資訊不足時手冊會反問（例如有幾條線）。每人每秒最多 5 次。</li>
+      <li>每頁規則由上往下判斷，第一條符合的就照做。序號、電池、指示燈要問拆彈手。</li>
+    </ul>
+    <h3>失誤與爆炸</h3>
+    <ul>
+      <li>每失誤一次倒數加速 1.25 倍。</li>
+      <li>失誤 3 次或時間到，炸彈爆炸。</li>
+    </ul>
+    <h3>勝負</h3>
+    <ul>
+      <li>爆炸前解除全部模組就獲勝；爆炸則全隊失敗；拆彈手中途離線則遊戲中止。</li>
+    </ul>
+    <button type="button" id="btn-rules-close" class="btn primary big">關閉</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/app.js"></script>
+</body>
+</html>
