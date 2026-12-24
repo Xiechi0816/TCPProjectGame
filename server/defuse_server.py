@@ -91,11 +91,18 @@ class DefuseServer:
                         break
                     continue
                 if message["type"] == "LEAVE":
+                    who = member.name or "{}:{}".format(*address)
+                    log.info("[收] %s | LEAVE（主動離開）", who)
                     break
+                if message["type"] != "PING":
+                    who = "{}({})".format(member.name, member.role) if member.name else "{}:{}".format(*address)
+                    room_tag = "房間 {} | ".format(member.room.code) if member.room else ""
+                    log.info("[收] %s%s | %s | %s", room_tag, who, message["type"], message.get("payload", {}))
                 try:
                     self.dispatch(member, message)
                 except ProtocolError as exc:
                     room_code = member.room.code if member.room else message.get("room")
+                    log.info("[錯誤] %s | %s: %s", member.name or address[0], exc.code, exc.message)
                     member.send(make_message("ERROR", room_code, {"code": exc.code, "message": exc.message}))
         except OSError:
             pass
@@ -103,6 +110,7 @@ class DefuseServer:
             member.alive = False
             room = member.room
             if room is not None:
+                log.info("[斷線] 房間 %s | %s 離開連線", room.code, member.name or address[0])
                 room.remove(member)
             try:
                 sock.close()

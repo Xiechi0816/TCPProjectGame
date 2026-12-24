@@ -1,4 +1,5 @@
 import collections
+import logging
 import threading
 import time
 
@@ -44,6 +45,23 @@ class Member:
     def send(self, message):
         if not self.alive:
             return
+        msg_type = message.get("type")
+        if msg_type and msg_type != "PONG":
+            who = "{}({})".format(self.name, self.role) if self.name else "{}:{}".format(*self.address)
+            room_tag = "房間 {} | ".format(message.get("room")) if message.get("room") else ""
+            payload = message.get("payload") or {}
+            summary = ""
+            if msg_type == "CHAT":
+                summary = " | {}: {}".format(payload.get("name", ""), payload.get("text", ""))
+            elif msg_type == "MANUAL":
+                summary = " | {} {}".format(payload.get("kind", ""), payload.get("title") or payload.get("question") or "")
+            elif msg_type in ("ACTION_RESULT", "ACTION_LOG"):
+                summary = " | ok={} {}".format(payload.get("ok"), payload.get("message", ""))
+            elif msg_type == "GAME_OVER":
+                summary = " | {} ({})".format(payload.get("result", ""), payload.get("reason", ""))
+            elif msg_type == "ERROR":
+                summary = " | {} {}".format(payload.get("code", ""), payload.get("message", ""))
+            logging.getLogger("defuse").info("[送] %s-> %s | %s%s", room_tag, who, msg_type, summary)
         try:
             with self.send_lock:
                 send_message(self.sock, message)
